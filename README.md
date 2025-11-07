@@ -1,21 +1,62 @@
-# FASTAPI_BASE
+# Music App Backend API
 
-## Source Library
+## 🎵 Overview
 
-Đây là phiên bản Backend base từ framework FastAPI. Trong code base này đã cấu hình sẵn
+FastAPI backend for music streaming app with Deezer integration, user authentication, and listening history tracking.
 
-- FastAPI
-- Postgresql(>=14)
-- Alembic
-- API Login
-- API CRUD User, API Get Me & API Update Me
-- Pagination
-- Authen/Authorize với JWT
-- Permission_required & Login_required
-- Logging
-- Pytest
+## 📚 Documentation
 
-## Cấu trúc project
+**👉 [API_DOCUMENTATION.md](./API_DOCUMENTATION.md)** - Complete API documentation with examples
+
+## 🚀 Features
+
+- ✅ **FastAPI** - Modern Python web framework
+- ✅ **PostgreSQL 15** - Reliable database
+- ✅ **JWT Authentication** - Secure user auth
+- ✅ **Deezer API Integration** - Music search & streaming (no auth required)
+- ✅ **Listening History** - Track user's music activity
+- ✅ **Statistics** - Top tracks & artists analytics
+- ✅ **Docker** - Easy deployment
+- ✅ **Alembic** - Database migrations
+- ✅ **Logging** - Request/error tracking
+
+## 🎯 Quick Start
+
+### 1. Start Services
+```bash
+docker compose up -d
+```
+
+### 2. Access API
+- **API Docs:** http://localhost:5030/docs
+- **API Base:** http://localhost:5030/api
+
+### 3. Register & Login
+```bash
+# Register
+curl -X POST "http://localhost:5030/api/auth/register" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "username": "testuser",
+    "email": "test@example.com",
+    "password": "password123",
+    "full_name": "Test User"
+  }'
+
+# Save token from response
+```
+
+### 4. Search & Play Music
+```bash
+# Search tracks (no auth)
+curl "http://localhost:5030/api/deezer/search/tracks?q=adele"
+
+# Play track (auth required - auto saves to history)
+curl -X POST "http://localhost:5030/api/deezer/tracks/{track_id}/play" \
+  -H "Authorization: Bearer {token}"
+```
+
+## 📁 Project Structure
 
 ```txt
 .

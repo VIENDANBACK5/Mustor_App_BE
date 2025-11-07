@@ -26,7 +26,6 @@ class BaseResponse(BaseModel):
         metadata: Optional[MetadataResponse] = None,
         **kwargs,
     ):
-        print(f"========== BaseResponse ==========", flush=True)
         super().__init__(**kwargs)
         self.http_code = http_code
         self.success = True if http_code < status.HTTP_400_BAD_REQUEST else False

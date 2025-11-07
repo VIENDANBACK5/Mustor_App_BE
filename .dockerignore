@@ -1,6 +1,54 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
 docker/
-.venv/*
-.idea/*
-docker-compose.yml
 Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Database (not needed for chatbot)
 mount-data/
+*.db
+*.sqlite
+
+# Logs
+*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Documentation
+*.md
+!README.md
+
+# Other
+.DS_Store
+.env.local
+.env.*.local
+test_api.py
+demo_chatbot.html
+quick_start.sh

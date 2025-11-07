@@ -1,7 +1,7 @@
 import pkgutil
 from importlib import import_module
 from fastapi import APIRouter
-from app.api import api_auth, api_healthcheck
+from app.api import api_auth, api_healthcheck, api_listening_history, api_deezer, api_chatbot
 from app.core.config import settings
 import app.api as root_api
 
@@ -9,6 +9,9 @@ router = APIRouter()
 
 router.include_router(api_healthcheck.router, tags=["[Current] Health Check"])
 router.include_router(api_auth.router, tags=["[Current] Auth"])
+router.include_router(api_listening_history.router, tags=["[Current] Listening History"])
+router.include_router(api_deezer.router, tags=["[Current] Deezer Music"])
+router.include_router(api_chatbot.router, tags=["[Current] Music Chatbot"])
 
 for finder, subpackage_name, is_pkg in pkgutil.iter_modules(root_api.__path__):
     if is_pkg and subpackage_name.startswith("v"):

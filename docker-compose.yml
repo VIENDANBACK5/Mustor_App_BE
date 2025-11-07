@@ -1,55 +1,46 @@
-x-common: &common
-  restart: always
-  env_file:
-    - .env
-
-x-common-volumes: &common-volumes
-  volumes:
-    - ./app:/app/app
-    - ./alembic:/app/alembic
-    - ./requirements.txt:/app/requirements.txt
-    - ./.env:/app/.env
-    - ./entrypoint.sh:/app/entrypoint.sh
-
 services:
   db:
-    image: postgres:16
-    <<: *common
-    volumes:
-      - ./mount-data/db:/var/lib/postgresql/data
+    image: postgres:15-alpine
+    container_name: chatbot_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-chatbot_db}
     ports:
-      - 5555:5432
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chatbot_api
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "5030:5030"
+    volumes:
+      - ./app:/app/app
+      - ./requirements.txt:/app/requirements.txt
+      - ./.env:/app/.env
+    command: [ "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5030", "--reload" ]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:5030/api/health-check" ]
       interval: 30s
       timeout: 10s
-      retries: 10
+      retries: 3
+      start_period: 40s
 
-  alembic:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    <<: 
-      - *common
-      - *common-volumes
-    command: [ "alembic", "upgrade", "head" ]
-    restart: "no"
-    depends_on:
-      db:
-        condition: service_healthy
-
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    <<: 
-      - *common
-      - *common-volumes
-    ports:
-      - 8000:8000
-    command: ["/app/entrypoint.sh"]
-    depends_on:
-      db:
-        condition: service_healthy
-      alembic:
-        condition: service_completed_successfully
+volumes:
+  postgres_data:
